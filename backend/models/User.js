@@ -1,43 +1,57 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
   {
-    fullName: {
+    full_name: {
       type: String,
-      required: [true, 'Full name is required'],
+      required: true,
       trim: true,
     },
+
     email: {
       type: String,
-      required: [true, 'Email address is required'],
+      required: true,
       unique: true,
       lowercase: true,
       trim: true,
     },
+
     password: {
       type: String,
-      required: [true, 'Password is required'],
-      minlength: 6,
+      required: true,
     },
+
     role: {
       type: String,
-      default: 'Normal User',
+      default: "User",
+    },
+
+    phone: {
+      type: String,
+      default: null,
+    },
+
+    profile_image: {
+      type: String,
+      default: null,
+    },
+
+    platform_fee_paid: {
+      type: Boolean,
+      default: false,
+    },
+
+    platform_fee_amount: {
+      type: Number,
+      default: 500,
     },
   },
   {
-    timestamps: true,
+    timestamps: {
+      createdAt: "created_at",
+      updatedAt: false,
+    },
   }
 );
 
-// Format returned JSON to transform _id to id and remove password
-userSchema.set('toJSON', {
-  transform: (doc, ret) => {
-    ret.id = ret._id.toString();
-    delete ret._id;
-    delete ret.__v;
-    delete ret.password;
-    return ret;
-  },
-});
-
-module.exports = mongoose.model('User', userSchema);
+module.exports = mongoose.model("User", userSchema);

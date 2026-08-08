@@ -175,3 +175,115 @@
 {"_e":"metro:client_log","_t":1785145030803,"level":"warn","data":["\"shadow*\" style props are deprecated. Use \"boxShadow\"."]}
 {"_e":"metro:client_log","_t":1785145030803,"level":"log","data":["Running application \"main\" with appParams:\n","{\"hydrate\": undefined, \"rootTag\": \"#root\"}","\nDevelopment-level warnings: ON.\nPerformance optimizations: OFF."]}
 {"_e":"metro:client_log","_t":1785145039988,"level":"warn","data":["props.pointerEvents is deprecated. Use style.pointerEvents"]}
+{"_e":"root:init","_t":1785947718678,"format":"v0-jsonl","version":"57.0.12"}
+{"_e":"env:mode","_t":1785947718680,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1785947718727,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1785947723448,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../..\\..\\app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1785947726586,"serverRoot":"../..\\..","projectRoot":"../..\\..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1785947730053,"plugins":[]}
+{"_e":"metro:instantiate","_t":1785947738599,"atlas":false,"workers":6,"host":"::","port":8081}
+{"_e":"metro:client_log","_t":1785947747303,"level":"error","data":["Project is incompatible with this version of Expo Go\n\nThis project requires a newer version of Expo Go.\n\nHow to fix this error:\nDownload the latest version of Expo Go from the Play Store."]}
+{"_e":"metro:bundling:started","_t":1785947755510,"id":"1","platform":"web","environment":null,"entry":"index.js"}
+{"_e":"metro:bundling:progress","_t":1785947755511,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1785947755516,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1785947756979,"id":"1","progress":0.010000000000000002,"total":1,"current":1}
+{"_e":"metro:bundling:progress","_t":1785947757086,"id":"1","progress":0.010000000000000002,"total":3,"current":1}
+{"_e":"metro:bundling:progress","_t":1785947757178,"id":"1","progress":0.04000000000000001,"total":3,"current":2}
+{"_e":"metro:bundling:progress","_t":1785947757287,"id":"1","progress":0.04000000000000001,"total":17,"current":3}
+{"_e":"metro:bundling:progress","_t":1785947757438,"id":"1","progress":0.05536332179930796,"total":17,"current":4}
+{"_e":"metro:bundling:progress","_t":1785947757547,"id":"1","progress":0.05536332179930796,"total":29,"current":5}
+{"_e":"metro:bundling:progress","_t":1785947757827,"id":"1","progress":0.05536332179930796,"total":29,"current":6}
+{"_e":"metro:bundling:progress","_t":1785947757956,"id":"1","progress":0.05536332179930796,"total":32,"current":7}
+{"_e":"metro:bundling:progress","_t":1785947758055,"id":"1","progress":0.05536332179930796,"total":34,"current":8}
+{"_e":"metro:bundling:progress","_t":1785947758161,"id":"1","progress":0.05536332179930796,"total":35,"current":8}
+{"_e":"metro:bundling:progress","_t":1785947758756,"id":"1","progress":0.06612244897959182,"total":35,"current":9}
+{"_e":"metro:bundling:progress","_t":1785947758872,"id":"1","progress":0.06612244897959182,"total":40,"current":10}
+{"_e":"metro:bundling:progress","_t":1785947758956,"id":"1","progress":0.07562500000000001,"total":40,"current":11}
+{"_e":"metro:bundling:progress","_t":1785947759084,"id":"1","progress":0.09,"total":40,"current":12}
+{"_e":"metro:bundling:progress","_t":1785947759195,"id":"1","progress":0.09,"total":49,"current":14}
+{"_e":"metro:bundling:progress","_t":1785947759306,"id":"1","progress":0.09,"total":55,"current":15}
+{"_e":"metro:bundling:progress","_t":1785947759411,"id":"1","progress":0.1111111111111111,"total":66,"current":22}
+{"_e":"metro:bundling:progress","_t":1785947759531,"id":"1","progress":0.1322314049586777,"total":66,"current":24}
+{"_e":"metro:bundling:progress","_t":1785947759631,"id":"1","progress":0.13679864890223306,"total":73,"current":27}
+{"_e":"metro:bundling:progress","_t":1785947759733,"id":"1","progress":0.14317019722425128,"total":74,"current":28}
+{"_e":"metro:bundling:progress","_t":1785947759839,"id":"1","progress":0.16831032215647598,"total":78,"current":32}
+{"_e":"metro:bundling:progress","_t":1785947759948,"id":"1","progress":0.19872260124836696,"total":83,"current":37}
+{"_e":"metro:bundling:progress","_t":1785947760053,"id":"1","progress":0.23823696145124715,"total":84,"current":41}
+{"_e":"metro:bundling:progress","_t":1785947760220,"id":"1","progress":0.26176311519740403,"total":86,"current":44}
+{"_e":"metro:bundling:progress","_t":1785947760334,"id":"1","progress":0.2737966468361277,"total":86,"current":45}
+{"_e":"metro:bundling:progress","_t":1785947760438,"id":"1","progress":0.30189590629151075,"total":91,"current":50}
+{"_e":"metro:bundling:progress","_t":1785947760541,"id":"1","progress":0.30189590629151075,"total":94,"current":51}
+{"_e":"metro:bundling:progress","_t":1785947760640,"id":"1","progress":0.33284023668639046,"total":104,"current":60}
+{"_e":"metro:bundling:progress","_t":1785947760743,"id":"1","progress":0.33284023668639046,"total":128,"current":67}
+{"_e":"metro:bundling:progress","_t":1785947760845,"id":"1","progress":0.3636734456034031,"total":131,"current":79}
+{"_e":"metro:bundling:progress","_t":1785947760945,"id":"1","progress":0.4197579845268796,"total":142,"current":92}
+{"_e":"metro:bundling:progress","_t":1785947761058,"id":"1","progress":0.4444444444444444,"total":144,"current":96}
+{"_e":"metro:bundling:progress","_t":1785947761220,"id":"1","progress":0.45375192901234573,"total":144,"current":97}
+{"_e":"metro:bundling:progress","_t":1785947761327,"id":"1","progress":0.49379108838568303,"total":148,"current":104}
+{"_e":"metro:bundling:progress","_t":1785947761437,"id":"1","progress":0.49379108838568303,"total":158,"current":111}
+{"_e":"metro:bundling:progress","_t":1785947761540,"id":"1","progress":0.5395900015241579,"total":162,"current":119}
+{"_e":"metro:bundling:progress","_t":1785947761665,"id":"1","progress":0.6283462224866152,"total":164,"current":130}
+{"_e":"metro:bundling:progress","_t":1785947761765,"id":"1","progress":0.6793755739210284,"total":165,"current":136}
+{"_e":"metro:bundling:progress","_t":1785947761869,"id":"1","progress":0.6793755739210284,"total":176,"current":144}
+{"_e":"metro:bundling:progress","_t":1785947761971,"id":"1","progress":0.6793755739210284,"total":180,"current":146}
+{"_e":"metro:bundling:progress","_t":1785947762076,"id":"1","progress":0.6839737034331629,"total":185,"current":153}
+{"_e":"metro:bundling:progress","_t":1785947762178,"id":"1","progress":0.7320769824701878,"total":187,"current":160}
+{"_e":"metro:bundling:progress","_t":1785947762345,"id":"1","progress":0.81,"total":190,"current":171}
+{"_e":"metro:bundling:progress","_t":1785947762449,"id":"1","progress":0.8164085650235771,"total":197,"current":178}
+{"_e":"metro:bundling:progress","_t":1785947762554,"id":"1","progress":0.8449137843077238,"total":198,"current":182}
+{"_e":"metro:bundling:progress","_t":1785947762656,"id":"1","progress":0.8661895892559554,"total":202,"current":188}
+{"_e":"metro:bundling:progress","_t":1785947762757,"id":"1","progress":0.8661895892559554,"total":218,"current":199}
+{"_e":"metro:bundling:progress","_t":1785947762868,"id":"1","progress":0.8661895892559554,"total":225,"current":207}
+{"_e":"metro:bundling:progress","_t":1785947762986,"id":"1","progress":0.9307574375594324,"total":227,"current":219}
+{"_e":"metro:bundling:progress","_t":1785947763085,"id":"1","progress":0.9307574375594324,"total":239,"current":224}
+{"_e":"metro:bundling:progress","_t":1785947763188,"id":"1","progress":0.9307574375594324,"total":240,"current":230}
+{"_e":"metro:bundling:progress","_t":1785947763295,"id":"1","progress":0.9427523630791481,"total":241,"current":234}
+{"_e":"metro:bundling:progress","_t":1785947763401,"id":"1","progress":0.9673491507053463,"total":243,"current":239}
+{"_e":"metro:bundling:progress","_t":1785947763504,"id":"1","progress":0.9757584770969661,"total":246,"current":243}
+{"_e":"metro:bundling:progress","_t":1785947763615,"id":"1","progress":0.9759527835587929,"total":248,"current":245}
+{"_e":"metro:bundling:progress","_t":1785947763725,"id":"1","progress":0.9840002580603538,"total":249,"current":247}
+{"_e":"metro:bundling:progress","_t":1785947763827,"id":"1","progress":0.9919840002580602,"total":249,"current":248}
+{"_e":"metro:bundling:progress","_t":1785947765053,"id":"1","progress":0.999,"total":249,"current":249}
+{"_e":"metro:bundling:progress","_t":1785947765156,"id":"1","progress":0.999,"total":253,"current":252}
+{"_e":"metro:bundling:failed","_t":1785947765179,"id":"1","message":"Unable to resolve \"@expo/vector-icons\" from \"src\\screens\\HomeScreen.jsx\"\n  25 | import { AdminDashboard } from '../components/AdminDashboard';\n  26 | import { GeoGoogleMapView, NEARBY_GROUNDS_GEO_DATA } from '../components/GeoGoogleMapView';\n> 27 | import { Ionicons } from '@expo/vector-icons';\n     |                           ^\n  28 |\n  29 |\n  30 | const SHOP_PRODUCTS = [","importStack":"\u001b[1mImport stack:\u001b[22m\n\n\u001b[90m \u001b[39msrc\\screens\\HomeScreen.jsx\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"@expo/vector-icons\"\u001b[39m\n\n\u001b[90m \u001b[39mApp.jsx\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./src/screens/HomeScreen\"\u001b[39m\n\n\u001b[90m \u001b[39mindex.js\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./App\"\u001b[39m\n\n\u001b[90m \u001b[39m\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./index\"\u001b[39m\n","filename":null,"targetModuleName":"@expo/vector-icons","originModulePath":"src\\screens\\HomeScreen.jsx"}
+{"_e":"metro:client_log","_t":1785947765354,"level":"error","data":["Project is incompatible with this version of Expo Go\n\nThis project requires a newer version of Expo Go.\n\nHow to fix this error:\nDownload the latest version of Expo Go from the Play Store."]}
+{"_e":"metro:client_log","_t":1785947767761,"level":"error","data":["Project is incompatible with this version of Expo Go\n\nThis project requires a newer version of Expo Go.\n\nHow to fix this error:\nDownload the latest version of Expo Go from the Play Store."]}
+{"_e":"metro:bundling:started","_t":1785947927820,"id":"3","platform":"web","environment":null,"entry":"index.js"}
+{"_e":"metro:bundling:progress","_t":1785947927821,"id":"3","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1785947927832,"id":"3","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1785947927989,"id":"3","progress":0.1111111111111111,"total":27,"current":9}
+{"_e":"metro:bundling:progress","_t":1785947928184,"id":"3","progress":0.11490950876185003,"total":59,"current":20}
+{"_e":"metro:bundling:progress","_t":1785947928301,"id":"3","progress":0.2444135841434162,"total":89,"current":44}
+{"_e":"metro:bundling:progress","_t":1785947928399,"id":"3","progress":0.34332275390625,"total":128,"current":75}
+{"_e":"metro:bundling:progress","_t":1785947928499,"id":"3","progress":0.46862753930003154,"total":149,"current":102}
+{"_e":"metro:bundling:progress","_t":1785947928601,"id":"3","progress":0.5910321093254035,"total":173,"current":133}
+{"_e":"metro:bundling:progress","_t":1785947928701,"id":"3","progress":0.933352484918127,"total":236,"current":228}
+{"_e":"metro:bundling:failed","_t":1785947928775,"id":"3","message":"Unable to resolve \"@expo/vector-icons\" from \"src\\screens\\HomeScreen.jsx\"\n  25 | import { AdminDashboard } from '../components/AdminDashboard';\n  26 | import { GeoGoogleMapView, NEARBY_GROUNDS_GEO_DATA } from '../components/GeoGoogleMapView';\n> 27 | import { Ionicons } from '@expo/vector-icons';\n     |                           ^\n  28 |\n  29 |\n  30 | const SHOP_PRODUCTS = [","importStack":"\u001b[1mImport stack:\u001b[22m\n\n\u001b[90m \u001b[39msrc\\screens\\HomeScreen.jsx\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"@expo/vector-icons\"\u001b[39m\n\n\u001b[90m \u001b[39mApp.jsx\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./src/screens/HomeScreen\"\u001b[39m\n\n\u001b[90m \u001b[39mindex.js\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./App\"\u001b[39m\n\n\u001b[90m \u001b[39m\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./index\"\u001b[39m\n","filename":null,"targetModuleName":"@expo/vector-icons","originModulePath":"src\\screens\\HomeScreen.jsx"}
+{"_e":"root:init","_t":1785947980964,"format":"v0-jsonl","version":"57.0.12"}
+{"_e":"env:mode","_t":1785947980965,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1785947980970,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1785947981394,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../..\\..\\app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1785947982244,"serverRoot":"../..\\..","projectRoot":"../..\\..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1785947983221,"plugins":[]}
+{"_e":"metro:instantiate","_t":1785947988341,"atlas":false,"workers":6,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1785948003637,"id":"1","platform":"web","environment":null,"entry":"index.js"}
+{"_e":"metro:bundling:progress","_t":1785948003638,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1785948003646,"id":"1","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1785948003797,"id":"1","progress":0.05210302457466918,"total":92,"current":21}
+{"_e":"metro:bundling:progress","_t":1785948003896,"id":"1","progress":0.3179942337045622,"total":133,"current":75}
+{"_e":"metro:bundling:progress","_t":1785948003997,"id":"1","progress":0.9020662621713474,"total":219,"current":208}
+{"_e":"metro:bundling:failed","_t":1785948004061,"id":"1","message":"Unable to resolve \"@expo/vector-icons\" from \"src\\screens\\HomeScreen.jsx\"\n  25 | import { AdminDashboard } from '../components/AdminDashboard';\n  26 | import { GeoGoogleMapView, NEARBY_GROUNDS_GEO_DATA } from '../components/GeoGoogleMapView';\n> 27 | import { Ionicons } from '@expo/vector-icons';\n     |                           ^\n  28 |\n  29 |\n  30 | const SHOP_PRODUCTS = [","importStack":"\u001b[1mImport stack:\u001b[22m\n\n\u001b[90m \u001b[39msrc\\screens\\HomeScreen.jsx\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"@expo/vector-icons\"\u001b[39m\n\n\u001b[90m \u001b[39mApp.jsx\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./src/screens/HomeScreen\"\u001b[39m\n\n\u001b[90m \u001b[39mindex.js\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./App\"\u001b[39m\n\n\u001b[90m \u001b[39m\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./index\"\u001b[39m\n","filename":null,"targetModuleName":"@expo/vector-icons","originModulePath":"src\\screens\\HomeScreen.jsx"}
+{"_e":"metro:bundling:started","_t":1785948009853,"id":"3","platform":"web","environment":null,"entry":"index.js"}
+{"_e":"metro:bundling:progress","_t":1785948009853,"id":"3","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1785948009855,"id":"3","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1785948009957,"id":"3","progress":0.41390777055112715,"total":143,"current":92}
+{"_e":"metro:bundling:progress","_t":1785948010058,"id":"3","progress":0.6928397206722577,"total":173,"current":144}
+{"_e":"metro:bundling:progress","_t":1785948010167,"id":"3","progress":0.983936004162331,"total":248,"current":246}
+{"_e":"metro:bundling:failed","_t":1785948010185,"id":"3","message":"Unable to resolve \"@expo/vector-icons\" from \"src\\screens\\HomeScreen.jsx\"\n  25 | import { AdminDashboard } from '../components/AdminDashboard';\n  26 | import { GeoGoogleMapView, NEARBY_GROUNDS_GEO_DATA } from '../components/GeoGoogleMapView';\n> 27 | import { Ionicons } from '@expo/vector-icons';\n     |                           ^\n  28 |\n  29 |\n  30 | const SHOP_PRODUCTS = [","importStack":"\u001b[1mImport stack:\u001b[22m\n\n\u001b[90m \u001b[39msrc\\screens\\HomeScreen.jsx\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"@expo/vector-icons\"\u001b[39m\n\n\u001b[90m \u001b[39mApp.jsx\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./src/screens/HomeScreen\"\u001b[39m\n\n\u001b[90m \u001b[39mindex.js\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./App\"\u001b[39m\n\n\u001b[90m \u001b[39m\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./index\"\u001b[39m\n","filename":null,"targetModuleName":"@expo/vector-icons","originModulePath":"src\\screens\\HomeScreen.jsx"}
+{"_e":"metro:bundling:started","_t":1785948019599,"id":"5","platform":"web","environment":null,"entry":"index.js"}
+{"_e":"metro:bundling:progress","_t":1785948019599,"id":"5","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1785948019608,"id":"5","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1785948019709,"id":"5","progress":0.21946270594919243,"total":111,"current":52}
+{"_e":"metro:bundling:progress","_t":1785948019808,"id":"5","progress":0.5779556102732464,"total":171,"current":130}
+{"_e":"metro:bundling:progress","_t":1785948019908,"id":"5","progress":0.8333189855546563,"total":241,"current":220}
+{"_e":"metro:bundling:failed","_t":1785948019944,"id":"5","message":"Unable to resolve \"@expo/vector-icons\" from \"src\\screens\\HomeScreen.jsx\"\n  25 | import { AdminDashboard } from '../components/AdminDashboard';\n  26 | import { GeoGoogleMapView, NEARBY_GROUNDS_GEO_DATA } from '../components/GeoGoogleMapView';\n> 27 | import { Ionicons } from '@expo/vector-icons';\n     |                           ^\n  28 |\n  29 |\n  30 | const SHOP_PRODUCTS = [","importStack":"\u001b[1mImport stack:\u001b[22m\n\n\u001b[90m \u001b[39msrc\\screens\\HomeScreen.jsx\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"@expo/vector-icons\"\u001b[39m\n\n\u001b[90m \u001b[39mApp.jsx\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./src/screens/HomeScreen\"\u001b[39m\n\n\u001b[90m \u001b[39mindex.js\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./App\"\u001b[39m\n\n\u001b[90m \u001b[39m\n\u001b[90m |\u001b[39m \u001b[36mimport\u001b[39m \u001b[32m\"./index\"\u001b[39m\n","filename":null,"targetModuleName":"@expo/vector-icons","originModulePath":"src\\screens\\HomeScreen.jsx"}

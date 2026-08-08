@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, StatusBar } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { COLORS } from './src/styles/theme';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { LoginScreen } from './src/screens/LoginScreen';
@@ -82,6 +83,11 @@ export default function App() {
     storage.removeItem('sportverse_justLoggedOut');
   };
 
+  const handleUpdateUser = (updatedUser) => {
+    setCurrentUser(updatedUser);
+    storage.setItem('sportverse_user', JSON.stringify(updatedUser));
+  };
+
   const handleLogout = () => {
     setCurrentUser(null);
     setAuthToken(null);
@@ -100,45 +106,49 @@ export default function App() {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
+    <SafeAreaProvider>
+      <View style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
 
-      {/* Screen Router */}
-      {currentScreen === 'welcome' && (
-        <WelcomeScreen
-          onNavigateLogin={() => navigateTo('login')}
-          onNavigateRegister={() => navigateTo('register')}
-        />
-      )}
+        {/* Screen Router */}
+        {currentScreen === 'welcome' && (
+          <WelcomeScreen
+            onNavigateLogin={() => navigateTo('login')}
+            onNavigateRegister={() => navigateTo('register')}
+          />
+        )}
 
-      {currentScreen === 'login' && (
-        <LoginScreen
-          apiService={apiService}
-          onLoginSuccess={handleAuthSuccess}
-          onNavigateRegister={() => navigateTo('register')}
-          onNavigateWelcome={() => navigateTo('welcome')}
-          justLoggedOut={justLoggedOut}
-          onDismissLogoutBanner={handleDismissLogout}
-        />
-      )}
+        {currentScreen === 'login' && (
+          <LoginScreen
+            apiService={apiService}
+            onLoginSuccess={handleAuthSuccess}
+            onNavigateRegister={() => navigateTo('register')}
+            onNavigateWelcome={() => navigateTo('welcome')}
+            justLoggedOut={justLoggedOut}
+            onDismissLogoutBanner={handleDismissLogout}
+          />
+        )}
 
-      {currentScreen === 'register' && (
-        <RegisterScreen
-          apiService={apiService}
-          onRegisterSuccess={handleAuthSuccess}
-          onNavigateLogin={() => navigateTo('login')}
-          onNavigateWelcome={() => navigateTo('welcome')}
-        />
-      )}
+        {currentScreen === 'register' && (
+          <RegisterScreen
+            apiService={apiService}
+            onRegisterSuccess={handleAuthSuccess}
+            onNavigateLogin={() => navigateTo('login')}
+            onNavigateWelcome={() => navigateTo('welcome')}
+          />
+        )}
 
-      {currentScreen === 'home' && (
-        <HomeScreen
-          user={currentUser}
-          token={authToken}
-          onLogout={handleLogout}
-        />
-      )}
-    </View>
+        {currentScreen === 'home' && (
+          <HomeScreen
+            user={currentUser}
+            token={authToken}
+            onLogout={handleLogout}
+            onUpdateUser={handleUpdateUser}
+          />
+        )}
+
+      </View>
+    </SafeAreaProvider>
   );
 }
 

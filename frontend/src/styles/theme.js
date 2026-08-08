@@ -1,34 +1,34 @@
 export const COLORS = {
-  // Periwinkle Light Theme (Reference Image Matched)
-  background: '#EBF3FE',
-  backgroundLight: '#F4F8FF',
+  // Premium Crisp Executive White Theme
+  background: '#F8FAFC',
+  backgroundLight: '#FFFFFF',
   cardBg: '#FFFFFF',
-  cardBgGlass: 'rgba(255, 255, 255, 0.85)',
+  cardBgGlass: 'rgba(255, 255, 255, 0.95)',
   cardBorder: '#E2E8F0',
 
   // Inputs
   inputBg: '#FFFFFF',
   inputBorder: '#CBD5E1',
-  inputBorderFocus: '#3B82F6',
+  inputBorderFocus: '#2563EB',
 
   // Accents
-  primaryBlue: '#3B82F6',
-  primaryBlueDark: '#2563EB',
-  accentOrange: '#FF8A00',
+  primaryBlue: '#2563EB',
+  primaryBlueDark: '#1D4ED8',
+  accentOrange: '#F97316',
   accentPink: '#EC4899',
   accentGreen: '#10B981',
-  accentGold: '#F59E0B',
-  accentCrimson: '#FF2E63',
-  accentCyan: '#00F2FE',
+  accentGold: '#D97706',
+  accentCrimson: '#E11D48',
+  accentCyan: '#0284C7',
 
   // Text
   textPrimary: '#0F172A',
-  textSecondary: '#475569',
-  textMuted: '#94A3B8',
+  textSecondary: '#334155',
+  textMuted: '#64748B',
   textPlaceholder: '#94A3B8',
 
   // Buttons
-  primaryBtnBg: '#3B82F6',
+  primaryBtnBg: '#2563EB',
   primaryBtnText: '#FFFFFF',
   socialBtnBg: '#FFFFFF',
   socialBtnBorder: '#CBD5E1',
@@ -40,16 +40,16 @@ export const COLORS = {
 
 export const SHADOWS = {
   cardShadow: {
-    shadowColor: '#000000',
+    shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.06,
     shadowRadius: 12,
     elevation: 3,
   },
   blueGlow: {
-    shadowColor: '#3B82F6',
+    shadowColor: '#2563EB',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.25,
     shadowRadius: 12,
     elevation: 6,
   },

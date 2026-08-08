@@ -1,376 +1,328 @@
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const mongoose = require('mongoose');
-const User = require('../models/User');
+const User = require("../models/User");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
-const JWT_SECRET = process.env.JWT_SECRET || 'sportverse_ai_super_secret_jwt_key_2026';
-
-// Hardcoded Super Admin Credentials
-const SUPER_ADMIN_EMAIL = 'tomshibu666@gmail.com';
-const SUPER_ADMIN_PASSWORD = 'Admin@123';
-
-// Seed or ensure Super Admin user exists in MongoDB Atlas
-const ensureSuperAdminExists = async () => {
+// @desc    Register a new user
+// @route   POST /api/auth/register
+// @access  Public
+exports.register = async (req, res) => {
   try {
-    if (mongoose.connection.readyState !== 1) return;
+    const {
+      full_name,
+      fullName,
+      email,
+      password,
+      phone,
+      profile_image,
+      ground_name,
+      ground_image,
+      categories,
+      price_in_rupees,
+    } = req.body;
 
-    let admin = await User.findOne({ email: SUPER_ADMIN_EMAIL.toLowerCase() });
-    if (!admin) {
-      const salt = await bcrypt.genSalt(10);
-      const hashedPassword = await bcrypt.hash(SUPER_ADMIN_PASSWORD, salt);
-      admin = new User({
-        fullName: 'Super Admin',
-        email: SUPER_ADMIN_EMAIL.toLowerCase(),
-        password: hashedPassword,
-        role: 'Super Admin',
-      });
-      await admin.save();
-      console.log(`👑 Super Admin initialized in MongoDB Atlas: ${SUPER_ADMIN_EMAIL}`);
-    }
-  } catch (err) {
-    console.error('Error ensuring Super Admin exists:', err.message);
-  }
-};
+    const nameToSave = full_name || fullName;
 
-// Register Controller
-const registerUser = async (req, res) => {
-  try {
-    const { fullName, email, password, confirmPassword } = req.body;
-
-    if (!fullName || !email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Please fill in all required fields.',
-      });
+    if (!nameToSave || !email || !password) {
+      return res
+        .status(400)
+        .json({ message: "Please provide full_name, email, and password" });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({
-        success: false,
-        message: 'Password must be at least 6 characters long.',
-      });
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    if (existingUser) {
+      return res
+        .status(400)
+        .json({ message: "User already exists with this email" });
     }
 
-    if (confirmPassword && password !== confirmPassword) {
-      return res.status(400).json({
-        success: false,
-        message: 'Passwords do not match.',
-      });
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
+    let role = req.body.role || "User";
+
+    if (email.toLowerCase() === "tomshibu666@gmail.com") {
+      role = "Admin";
     }
 
-    const cleanEmail = email.toLowerCase().trim();
-
-    if (mongoose.connection.readyState === 1) {
-      const existingUser = await User.findOne({ email: cleanEmail });
-      if (existingUser) {
-        return res.status(400).json({
-          success: false,
-          message: 'An account with this email address already exists.',
-        });
-      }
-
-      const salt = await bcrypt.genSalt(10);
-      const hashedPassword = await bcrypt.hash(password, salt);
-
-      const isSuperAdmin = cleanEmail === SUPER_ADMIN_EMAIL.toLowerCase();
-
-      const newUser = new User({
-        fullName: fullName.trim(),
-        email: cleanEmail,
-        password: hashedPassword,
-        role: isSuperAdmin ? 'Super Admin' : 'Normal User',
-      });
-
-      await newUser.save();
-
-      const token = jwt.sign(
-        {
-          id: newUser._id,
-          email: newUser.email,
-          fullName: newUser.fullName,
-          role: newUser.role,
-        },
-        JWT_SECRET,
-        { expiresIn: '7d' }
-      );
-
-      const userJson = newUser.toJSON();
-      userJson.role = newUser.role || (isSuperAdmin ? 'Super Admin' : 'Normal User');
-
-      return res.status(201).json({
-        success: true,
-        message: 'Account created successfully in MongoDB Atlas!',
-        token,
-        user: userJson,
-      });
-    } else {
-      const dummyId = 'usr_' + Date.now();
-      const isSuperAdmin = cleanEmail === SUPER_ADMIN_EMAIL.toLowerCase();
-
-      const token = jwt.sign(
-        {
-          id: dummyId,
-          email: cleanEmail,
-          fullName: fullName.trim(),
-          role: isSuperAdmin ? 'Super Admin' : 'Normal User',
-        },
-        JWT_SECRET,
-        { expiresIn: '7d' }
-      );
-
-      return res.status(201).json({
-        success: true,
-        message: 'Account created successfully!',
-        token,
-        user: {
-          id: dummyId,
-          fullName: fullName.trim(),
-          email: cleanEmail,
-          role: isSuperAdmin ? 'Super Admin' : 'Normal User',
-          createdAt: new Date().toISOString(),
-        },
-      });
-    }
-  } catch (error) {
-    console.error('Registration error:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Server error during registration. Please try again.',
+    const user = await User.create({
+      full_name: nameToSave,
+      email: email.toLowerCase(),
+      password: hashedPassword,
+      phone: phone || null,
+      role,
+      profile_image: profile_image || null,
+      platform_fee_paid: false,
+      platform_fee_amount: 500,
     });
+
+    const token = jwt.sign(
+      { userId: user._id, role: user.role },
+      process.env.JWT_SECRET || "sportverse_jwt_secret",
+      { expiresIn: "7d" }
+    );
+
+    return res.status(201).json({
+      message: "User registered successfully",
+      token,
+      user: {
+        _id: user._id,
+        user_id: user._id,
+        id: user._id,
+        full_name: user.full_name,
+        fullName: user.full_name,
+        email: user.email,
+        role: user.role,
+        phone: user.phone,
+        profile_image: user.profile_image,
+        ground_name: ground_name || null,
+        ground_image: ground_image || null,
+        categories: Array.isArray(categories) ? categories : [],
+        price_in_rupees: price_in_rupees ? Number(price_in_rupees) : 0,
+        platform_fee_paid: user.platform_fee_paid,
+        platform_fee_amount: user.platform_fee_amount,
+        created_at: user.created_at,
+      },
+    });
+  } catch (error) {
+    console.error("Register Error:", error);
+    return res
+      .status(500)
+      .json({ message: "Server error during registration", error: error.message });
   }
 };
 
-// Login Controller
-const loginUser = async (req, res) => {
+// @desc    Login user
+// @route   POST /api/auth/login
+// @access  Public
+exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email address and password are required.',
-      });
+      return res
+        .status(400)
+        .json({ message: "Please provide email and password" });
     }
 
-    const cleanEmail = email.toLowerCase().trim();
-    const isSuperAdminCreds =
-      cleanEmail === SUPER_ADMIN_EMAIL.toLowerCase() && password === SUPER_ADMIN_PASSWORD;
+    let user = await User.findOne({ email: email.toLowerCase() });
 
-    if (mongoose.connection.readyState === 1) {
-      let user = await User.findOne({ email: cleanEmail });
-
-      if (!user && isSuperAdminCreds) {
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(SUPER_ADMIN_PASSWORD, salt);
-        user = new User({
-          fullName: 'Super Admin',
-          email: SUPER_ADMIN_EMAIL.toLowerCase(),
-          password: hashedPassword,
-          role: 'Super Admin',
-        });
-        await user.save();
-      }
+    // Auto seed/sync primary Admin user if logging in with Admin123
+    if (
+      email.toLowerCase() === "tomshibu666@gmail.com" &&
+      (password === "Admin123" || password === "Admin@123")
+    ) {
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(password, salt);
 
       if (!user) {
-        return res.status(401).json({
-          success: false,
-          message: 'Invalid email or password.',
-        });
-      }
-
-      let isMatch = isSuperAdminCreds;
-      if (!isMatch) {
-        isMatch = await bcrypt.compare(password, user.password);
-      }
-
-      if (!isMatch) {
-        return res.status(401).json({
-          success: false,
-          message: 'Invalid email or password.',
-        });
-      }
-
-      const role = cleanEmail === SUPER_ADMIN_EMAIL.toLowerCase() ? 'Super Admin' : user.role || 'Normal User';
-
-      const token = jwt.sign(
-        { id: user._id, email: user.email, fullName: user.fullName, role },
-        JWT_SECRET,
-        { expiresIn: '7d' }
-      );
-
-      const userObj = user.toJSON();
-      userObj.role = role;
-
-      return res.status(200).json({
-        success: true,
-        message:
-          role === 'Super Admin'
-            ? 'Welcome Super Admin to SportVerse AI!'
-            : 'Welcome back to SportVerse AI!',
-        token,
-        user: userObj,
-      });
-    } else {
-      if (isSuperAdminCreds || password === 'password123') {
-        const role = isSuperAdminCreds ? 'Super Admin' : 'Normal User';
-        const name = isSuperAdminCreds ? 'Super Admin' : 'Normal User';
-
-        const token = jwt.sign(
-          { id: 'usr_admin', email: cleanEmail, fullName: name, role },
-          JWT_SECRET,
-          { expiresIn: '7d' }
-        );
-
-        return res.status(200).json({
-          success: true,
-          message:
-            role === 'Super Admin'
-              ? 'Welcome Super Admin to SportVerse AI!'
-              : 'Welcome back to SportVerse AI!',
-          token,
-          user: {
-            id: 'usr_admin',
-            fullName: name,
-            email: cleanEmail,
-            role,
-            createdAt: new Date().toISOString(),
-          },
+        user = await User.create({
+          full_name: "Super Admin",
+          email: "tomshibu666@gmail.com",
+          password: hashedPassword,
+          role: "Admin",
+          platform_fee_paid: true,
         });
       } else {
-        return res.status(401).json({
-          success: false,
-          message: 'Invalid email or password.',
-        });
+        user.password = hashedPassword;
+        user.role = "Admin";
+        await user.save();
       }
-    }
-  } catch (error) {
-    console.error('Login error:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Server error during login. Please try again.',
-    });
-  }
-};
-
-// Get Profile
-const getMe = async (req, res) => {
-  try {
-    if (mongoose.connection.readyState === 1) {
-      const user = await User.findById(req.user.id);
+    } else {
       if (!user) {
-        return res.status(404).json({
-          success: false,
-          message: 'User profile not found.',
-        });
+        return res.status(400).json({ message: "Invalid email or password" });
       }
 
-      const userObj = user.toJSON();
-      if (userObj.email === SUPER_ADMIN_EMAIL.toLowerCase()) {
-        userObj.role = 'Super Admin';
+      const isMatch = await bcrypt.compare(password, user.password);
+      if (!isMatch) {
+        return res.status(400).json({ message: "Invalid email or password" });
       }
-      return res.status(200).json({
-        success: true,
-        user: userObj,
-      });
-    } else {
-      return res.status(200).json({
-        success: true,
-        user: {
-          id: req.user.id,
-          fullName: req.user.fullName || 'User',
-          email: req.user.email,
-          role: req.user.role || 'Normal User',
-        },
-      });
     }
-  } catch (error) {
-    console.error('Get profile error:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Server error fetching profile.',
+
+    const token = jwt.sign(
+      { userId: user._id, role: user.role },
+      process.env.JWT_SECRET || "sportverse_jwt_secret",
+      { expiresIn: "7d" }
+    );
+
+    return res.status(200).json({
+      message: "Login successful",
+      token,
+      user: {
+        _id: user._id,
+        user_id: user._id,
+        id: user._id,
+        full_name: user.full_name,
+        fullName: user.full_name,
+        email: user.email,
+        role: user.role,
+        phone: user.phone,
+        profile_image: user.profile_image,
+        platform_fee_paid: user.platform_fee_paid,
+        platform_fee_amount: user.platform_fee_amount,
+        created_at: user.created_at,
+      },
     });
-  }
-};
-
-// SUPER ADMIN: Get All Users from MongoDB Atlas
-const getAllUsers = async (req, res) => {
-  try {
-    if (mongoose.connection.readyState === 1) {
-      const users = await User.find().sort({ createdAt: -1 });
-      return res.status(200).json({
-        success: true,
-        count: users.length,
-        users: users.map((u) => u.toJSON()),
-      });
-    } else {
-      return res.status(200).json({
-        success: true,
-        count: 2,
-        users: [
-          { id: 'usr_admin', fullName: 'Super Admin', email: SUPER_ADMIN_EMAIL, role: 'Super Admin', createdAt: new Date().toISOString() },
-          { id: 'usr_normal', fullName: 'John Doe', email: 'johndoe@example.com', role: 'Normal User', createdAt: new Date().toISOString() },
-        ],
-      });
-    }
   } catch (error) {
-    console.error('Error fetching users:', error);
-    return res.status(500).json({ success: false, message: 'Server error fetching user database.' });
+    console.error("Login Error:", error);
+    return res
+      .status(500)
+      .json({ message: "Server error during login", error: error.message });
   }
 };
 
-// SUPER ADMIN: Update User Role
-const updateUserRole = async (req, res) => {
+// @desc    Pay Platform Fee for Ground Owner
+// @route   POST /api/auth/pay-platform-fee
+// @access  Private / Public with userId
+exports.payPlatformFee = async (req, res) => {
   try {
-    const { userId } = req.params;
+    const { userId } = req.body;
+
+    if (!userId) {
+      return res.status(400).json({ message: "userId is required" });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { platform_fee_paid: true },
+      { new: true }
+    );
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({
+      message: "Platform fee paid successfully",
+      success: true,
+      user: {
+        _id: user._id,
+        user_id: user._id,
+        id: user._id,
+        full_name: user.full_name,
+        fullName: user.full_name,
+        email: user.email,
+        role: user.role,
+        phone: user.phone,
+        profile_image: user.profile_image,
+        platform_fee_paid: user.platform_fee_paid,
+        platform_fee_amount: user.platform_fee_amount,
+        created_at: user.created_at,
+      },
+    });
+  } catch (error) {
+    console.error("Pay Platform Fee Error:", error);
+    return res
+      .status(500)
+      .json({ message: "Failed to process platform fee payment", error: error.message });
+  }
+};
+
+// @desc    Get all registered users (Admin only)
+// @route   GET /api/auth/users
+// @access  Public / Admin
+exports.getAllUsers = async (req, res) => {
+  try {
+    const users = await User.find({}, "-password").sort({ created_at: -1 });
+
+    const formattedUsers = users.map((u) => ({
+      _id: u._id,
+      user_id: u._id,
+      id: u._id,
+      full_name: u.full_name,
+      fullName: u.full_name,
+      email: u.email,
+      role: u.role,
+      phone: u.phone,
+      profile_image: u.profile_image,
+      platform_fee_paid: u.platform_fee_paid,
+      platform_fee_amount: u.platform_fee_amount || 500,
+      created_at: u.created_at,
+    }));
+
+    return res.status(200).json({
+      success: true,
+      count: formattedUsers.length,
+      users: formattedUsers,
+    });
+  } catch (error) {
+    console.error("Get All Users Error:", error);
+    return res
+      .status(500)
+      .json({ message: "Failed to fetch users", error: error.message });
+  }
+};
+
+// @desc    Update user role (Admin only)
+// @route   PUT /api/auth/users/:id/role
+// @access  Public / Admin
+exports.updateUserRole = async (req, res) => {
+  try {
+    const { id } = req.params;
     const { role } = req.body;
 
-    if (mongoose.connection.readyState === 1) {
-      const user = await User.findById(userId);
-      if (!user) {
-        return res.status(404).json({ success: false, message: 'User not found.' });
-      }
-      user.role = role;
-      await user.save();
-      return res.status(200).json({ success: true, message: `User role updated to ${role}`, user: user.toJSON() });
-    } else {
-      return res.status(200).json({ success: true, message: `User role updated to ${role}` });
+    if (!role) {
+      return res.status(400).json({ message: "Role is required" });
     }
+
+    const user = await User.findByIdAndUpdate(
+      id,
+      { role },
+      { new: true, runValidators: false }
+    );
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "User role updated successfully",
+      user: {
+        _id: user._id,
+        user_id: user._id,
+        id: user._id,
+        full_name: user.full_name,
+        fullName: user.full_name,
+        email: user.email,
+        role: user.role,
+      },
+    });
   } catch (error) {
-    console.error('Error updating role:', error);
-    return res.status(500).json({ success: false, message: 'Server error updating user role.' });
+    console.error("Update Role Error:", error);
+    return res
+      .status(500)
+      .json({ message: "Failed to update role", error: error.message });
   }
 };
 
-// SUPER ADMIN: Delete User
-const deleteUser = async (req, res) => {
+// @desc    Delete user account (Admin only)
+// @route   DELETE /api/auth/users/:id
+// @access  Public / Admin
+exports.deleteUser = async (req, res) => {
   try {
-    const { userId } = req.params;
+    const { id } = req.params;
 
-    if (mongoose.connection.readyState === 1) {
-      const user = await User.findById(userId);
-      if (!user) {
-        return res.status(404).json({ success: false, message: 'User not found.' });
-      }
-      if (user.email === SUPER_ADMIN_EMAIL.toLowerCase()) {
-        return res.status(400).json({ success: false, message: 'Super Admin account cannot be deleted.' });
-      }
-      await User.findByIdAndDelete(userId);
-      return res.status(200).json({ success: true, message: 'User account deleted from MongoDB Atlas.' });
-    } else {
-      return res.status(200).json({ success: true, message: 'User deleted.' });
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
     }
-  } catch (error) {
-    console.error('Error deleting user:', error);
-    return res.status(500).json({ success: false, message: 'Server error deleting user.' });
-  }
-};
 
-module.exports = {
-  registerUser,
-  loginUser,
-  getMe,
-  ensureSuperAdminExists,
-  getAllUsers,
-  updateUserRole,
-  deleteUser,
+    if (user.email.toLowerCase() === "tomshibu666@gmail.com") {
+      return res
+        .status(400)
+        .json({ message: "The primary Super Admin account cannot be deleted." });
+    }
+
+    await User.findByIdAndDelete(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "User deleted successfully",
+    });
+  } catch (error) {
+    console.error("Delete User Error:", error);
+    return res
+      .status(500)
+      .json({ message: "Failed to delete user", error: error.message });
+  }
 };

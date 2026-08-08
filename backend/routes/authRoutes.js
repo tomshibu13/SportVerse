@@ -1,26 +1,15 @@
-const express = require('express');
-const {
-  registerUser,
-  loginUser,
-  getMe,
-  getAllUsers,
-  updateUserRole,
-  deleteUser,
-} = require('../controllers/authController');
-const { verifyToken } = require('../middleware/authMiddleware');
-
+const express = require("express");
 const router = express.Router();
 
-// Public routes
-router.post('/register', registerUser);
-router.post('/login', loginUser);
+const authController = require("../controllers/authController");
 
-// Protected routes
-router.get('/me', verifyToken, getMe);
+router.post("/register", authController.register);
+router.post("/login", authController.login);
+router.post("/pay-platform-fee", authController.payPlatformFee);
 
-// Super Admin Management routes
-router.get('/users', getAllUsers);
-router.put('/users/:userId/role', updateUserRole);
-router.delete('/users/:userId', deleteUser);
+// Admin Routes
+router.get("/users", authController.getAllUsers);
+router.put("/users/:id/role", authController.updateUserRole);
+router.delete("/users/:id", authController.deleteUser);
 
 module.exports = router;

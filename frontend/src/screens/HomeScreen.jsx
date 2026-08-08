@@ -13,8 +13,19 @@ import {
   Modal,
   Platform,
   StatusBar,
+  useWindowDimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { COLORS } from '../styles/theme';
 import { apiService } from '../services/api';
+import { ProfileView } from '../components/ProfileView';
+import { ProfessionalNavBar } from '../components/ProfessionalNavBar';
+import { PlatformFeeGate } from '../components/PlatformFeeGate';
+import { GroundOwnerDashboard } from '../components/GroundOwnerDashboard';
+import { AdminDashboard } from '../components/AdminDashboard';
+import { GeoGoogleMapView, NEARBY_GROUNDS_GEO_DATA } from '../components/GeoGoogleMapView';
+import { Ionicons } from '@expo/vector-icons';
+
 
 const SHOP_PRODUCTS = [
   {
@@ -123,9 +134,17 @@ const SHOP_PRODUCTS = [
   },
 ];
 
-export const HomeScreen = ({ user, onLogout }) => {
-  const isSuperAdmin =
-    user?.role === 'Super Admin' || user?.email === 'tomshibu666@gmail.com';
+export const HomeScreen = ({ user, token, onLogout, onUpdateUser }) => {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 600;
+  const isTablet = width >= 600 && width < 1024;
+  const isDesktop = width >= 1024;
+
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, Platform.OS === 'android' ? 6 : 4);
+  const topInsetPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 12);
+
+  const [viewMode, setViewMode] = useState('default');
 
   // Navigation State: 'home' | 'bookings' | 'ai' | 'shop' | 'profile'
   const [activeTab, setActiveTab] = useState('home');
@@ -137,6 +156,10 @@ export const HomeScreen = ({ user, onLogout }) => {
   const [cart, setCart] = useState([]);
   const [showCartModal, setShowCartModal] = useState(false);
   const [selectedVenue, setSelectedVenue] = useState('Ace Arena Tennis');
+  
+  // Geo Google Map State
+  const [showGeoMapModal, setShowGeoMapModal] = useState(false);
+  const [selectedGeoGroundName, setSelectedGeoGroundName] = useState(null);
   
   // Notification Modal State
   const [showNotifModal, setShowNotifModal] = useState(false);
@@ -166,17 +189,39 @@ export const HomeScreen = ({ user, onLogout }) => {
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [adminSearch, setAdminSearch] = useState('');
 
+  const isGroundOwner = user?.role === 'GroundOwner';
+  const isAdmin =
+    user?.role === 'Admin' || user?.role === 'Super Admin' || user?.email === 'tomshibu666@gmail.com';
+  const isSuperAdmin = user?.role === 'Super Admin' || user?.email === 'tomshibu666@gmail.com';
+
+  const [homeDbGrounds, setHomeDbGrounds] = useState([]);
+
   useEffect(() => {
     if (isSuperAdmin) {
       fetchUsers();
     }
+    let isMounted = true;
+    const loadHomeGrounds = async () => {
+      try {
+        const res = await apiService.getAllGrounds();
+        if (isMounted && res && Array.isArray(res.grounds) && res.grounds.length > 0) {
+          setHomeDbGrounds(res.grounds);
+        }
+      } catch (err) {
+        console.warn('Home grounds fetch note:', err);
+      }
+    };
+    loadHomeGrounds();
+    return () => {
+      isMounted = false;
+    };
   }, [isSuperAdmin]);
 
   const fetchUsers = async () => {
     setLoadingUsers(true);
     try {
       const res = await apiService.getAllUsers();
-      if (res.success && res.users) {
+      if (res && res.success && res.users) {
         setUsersList(res.users);
       }
     } catch (err) {
@@ -185,6 +230,46 @@ export const HomeScreen = ({ user, onLogout }) => {
       setLoadingUsers(false);
     }
   };
+
+  // CONDITIONAL PORTAL RETURNS FOR GROUND OWNER AND ADMIN DASHBOARDS
+  if (isGroundOwner && viewMode === 'default') {
+    if (!user?.platform_fee_paid) {
+      return (
+        <PlatformFeeGate
+          user={user}
+          token={token}
+          apiService={apiService}
+          onPaymentSuccess={(updatedUser) => {
+            if (onUpdateUser) onUpdateUser(updatedUser);
+          }}
+          onLogout={onLogout}
+          onExitToHome={() => setViewMode('userHome')}
+        />
+      );
+    }
+
+    return (
+      <GroundOwnerDashboard
+        user={user}
+        token={token}
+        onLogout={onLogout}
+        onUpdateUser={onUpdateUser}
+        onExitToHome={() => setViewMode('userHome')}
+      />
+    );
+  }
+
+  if (isAdmin && viewMode === 'default') {
+    return (
+      <AdminDashboard
+        user={user}
+        token={token}
+        apiService={apiService}
+        onLogout={onLogout}
+        onExitToHome={() => setViewMode('userHome')}
+      />
+    );
+  }
 
   const handleToggleRole = async (targetUser) => {
     const newRole = targetUser.role === 'Super Admin' ? 'Normal User' : 'Super Admin';
@@ -246,8 +331,17 @@ export const HomeScreen = ({ user, onLogout }) => {
 
     setTimeout(() => {
       let replyText = 'Your cardiovascular recovery is 94% optimal. Outdoor tennis or badminton is highly recommended for today!';
-      if (inputLower.includes('court') || inputLower.includes('tennis') || inputLower.includes('venue')) {
-        replyText = 'Ace Arena Tennis (2.4 miles away) has open outdoor courts at $15/hr today at 4:00 PM.';
+      if (
+        inputLower.includes('map') ||
+        inputLower.includes('location') ||
+        inputLower.includes('geo') ||
+        inputLower.includes('nearby') ||
+        inputLower.includes('google')
+      ) {
+        replyText = '📍 Nearby Ground Locations on Geo Google Maps:\n• Ace Arena Tennis (2.4 mi) - 124 Grand Sports Way\n• Skyline Sports Complex (1.2 mi) - 850 Skyline Blvd\n• Metro Badminton Arena (3.1 mi) - 42 Bayview Ave\n• Champions Football Turf (0.8 mi) - 700 Stadium Rd\n\nOpening the interactive Geo Google Map location viewer now!';
+        setShowGeoMapModal(true);
+      } else if (inputLower.includes('court') || inputLower.includes('tennis') || inputLower.includes('venue')) {
+        replyText = 'Ace Arena Tennis (2.4 miles away) has open outdoor courts at $15/hr today at 4:00 PM. Tap "Geo Map" on any venue card to view turn-by-turn Google Maps directions.';
       }
       setAiMessages((prev) => [...prev, { id: 'ai_' + Date.now(), sender: 'ai', text: replyText }]);
     }, 700);
@@ -323,26 +417,66 @@ export const HomeScreen = ({ user, onLogout }) => {
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" translucent={false} />
       <View style={styles.rootContainer}>
         {/* TOP NAVIGATION HEADER (MATCHING REFERENCE) */}
-        <View style={styles.topNavbar}>
-          <View style={styles.topNavbarInner}>
+        <View style={[styles.topNavbar, { paddingTop: topInsetPadding }]}>
+          <View style={[styles.topNavbarInner, { maxWidth: isDesktop ? 1240 : isTablet ? 840 : '100%' }]}>
             <View style={styles.brandRow}>
-              <Text style={{ fontSize: 20, marginRight: 4 }}>🤼</Text>
-              <Text style={styles.brandTitle}>SportVerse AI</Text>
+              <Text style={styles.logoTitleText}>SPORT</Text>
+              <Text style={styles.logoVerseText}>VERSE</Text>
             </View>
 
-            <TouchableOpacity
-              onPress={() => setShowNotifModal(true)}
-              style={styles.iconCircleBtn}
-              activeOpacity={0.7}
-            >
-              <Text style={{ fontSize: 16 }}>🔔</Text>
-              {unreadCount > 0 && <View style={styles.notifBadgeDot} />}
-            </TouchableOpacity>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              {viewMode === 'userHome' && (isAdmin || isGroundOwner) && (
+                <TouchableOpacity
+                  onPress={() => setViewMode('default')}
+                  style={[
+                    styles.iconCircleBtn,
+                    { backgroundColor: '#2563EB', borderColor: '#2563EB' },
+                  ]}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name={isAdmin ? 'shield-checkmark' : 'briefcase'}
+                    size={20}
+                    color="#FFFFFF"
+                  />
+                </TouchableOpacity>
+              )}
+
+              {/* TOP HEADER BOOKINGS ICON BUTTON */}
+              <TouchableOpacity
+                onPress={() => setActiveTab('bookings')}
+                style={[
+                  styles.iconCircleBtn,
+                  activeTab === 'bookings' && { backgroundColor: '#2563EB', borderColor: '#2563EB' },
+                ]}
+                activeOpacity={0.7}
+              >
+                <Ionicons
+                  name={activeTab === 'bookings' ? 'calendar' : 'calendar-outline'}
+                  size={20}
+                  color={activeTab === 'bookings' ? '#FFFFFF' : '#0F172A'}
+                />
+              </TouchableOpacity>
+
+              {/* NOTIFICATION BELL BUTTON */}
+              <TouchableOpacity
+                onPress={() => setShowNotifModal(true)}
+                style={styles.iconCircleBtn}
+                activeOpacity={0.7}
+              >
+                <Ionicons name="notifications-outline" size={20} color="#0F172A" />
+                {unreadCount > 0 && (
+                  <View style={styles.notifBadgeDot}>
+                    <Text style={styles.notifBadgeText}>{unreadCount}</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
 
         {/* MAIN SCROLL CONTENT */}
-        <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={[styles.scrollContainer, { paddingTop: 16, paddingBottom: 115 + bottomInset }]} showsVerticalScrollIndicator={false}>
           <View style={styles.responsiveWrapper}>
 
             {/* ------------------ TAB 1: HOME (MATCHING REFERENCE DESIGN) ------------------ */}
@@ -437,77 +571,128 @@ export const HomeScreen = ({ user, onLogout }) => {
                 {/* NEARBY SPORTS GROUNDS (CAROUSEL MATCHING IMAGE) */}
                 <View style={styles.sectionHeaderRowBetween}>
                   <Text style={styles.sectionTitleCaps}>NEARBY SPORTS GROUNDS</Text>
-                  <TouchableOpacity onPress={() => setActiveTab('bookings')}>
-                    <Text style={styles.seeAllText}>See all</Text>
-                  </TouchableOpacity>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setSelectedGeoGroundName(null);
+                        setShowGeoMapModal(true);
+                      }}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        backgroundColor: '#2563EB',
+                        paddingHorizontal: 10,
+                        paddingVertical: 4,
+                        borderRadius: 12,
+                      }}
+                      activeOpacity={0.85}
+                    >
+                      <Text style={{ color: '#FFFFFF', fontSize: 11.5, fontWeight: '800' }}>🗺️ Geo Google Map</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => setActiveTab('bookings')}>
+                      <Text style={styles.seeAllText}>See all</Text>
+                    </TouchableOpacity>
+                  </View>
                 </View>
 
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
-                  {/* Ground Card 1 */}
-                  <TouchableOpacity
-                    onPress={() => setActiveTab('bookings')}
-                    style={styles.groundCard}
-                    activeOpacity={0.9}
-                  >
-                    <View style={styles.groundImageWrapper}>
-                      <Image
-                        source={require('../../assets/tennis_court_banner.png')}
-                        style={styles.groundImage}
-                        resizeMode="cover"
-                      />
-                      <View style={styles.ratingBadge}>
-                        <Text style={styles.ratingText}>★ 4.8</Text>
-                      </View>
-                    </View>
-                    <View style={styles.groundCardBody}>
-                      <Text style={styles.groundTitle}>Ace Arena Tennis</Text>
-                      <Text style={styles.groundSubtext}>2.4 miles away • $15/hr</Text>
-                    </View>
-                  </TouchableOpacity>
+                  {homeDbGrounds.length > 0 ? (
+                    homeDbGrounds.map((g, idx) => {
+                      const gName = g.ground_name || 'SportVerse Ground';
+                      const priceTag = g.price_in_rupees ? `₹${g.price_in_rupees}/hr` : '₹1200/hr';
+                      const imageSource = g.ground_image && typeof g.ground_image === 'string' && g.ground_image.startsWith('http')
+                        ? { uri: g.ground_image }
+                        : require('../../assets/tennis_court_banner.png');
 
-                  {/* Ground Card 2 */}
-                  <TouchableOpacity
-                    onPress={() => setActiveTab('bookings')}
-                    style={styles.groundCard}
-                    activeOpacity={0.9}
-                  >
-                    <View style={styles.groundImageWrapper}>
-                      <Image
-                        source={require('../../assets/skyline_sports_banner.png')}
-                        style={styles.groundImage}
-                        resizeMode="cover"
-                      />
-                      <View style={styles.ratingBadge}>
-                        <Text style={styles.ratingText}>★ 4.9</Text>
-                      </View>
-                    </View>
-                    <View style={styles.groundCardBody}>
-                      <Text style={styles.groundTitle}>Skyline Sports Complex</Text>
-                      <Text style={styles.groundSubtext}>1.2 miles away • $20/hr</Text>
-                    </View>
-                  </TouchableOpacity>
+                      return (
+                        <TouchableOpacity
+                          key={g.id || g._id || idx}
+                          onPress={() => {
+                            setSelectedGeoGroundName(gName);
+                            setShowGeoMapModal(true);
+                          }}
+                          style={styles.groundCard}
+                          activeOpacity={0.9}
+                        >
+                          <View style={styles.groundImageWrapper}>
+                            <Image
+                              source={imageSource}
+                              style={styles.groundImage}
+                              resizeMode="cover"
+                            />
+                            <View style={styles.ratingBadge}>
+                              <Text style={styles.ratingText}>★ {g.rating || '4.8'}</Text>
+                            </View>
+                          </View>
+                          <View style={styles.groundCardBody}>
+                            <Text style={styles.groundTitle} numberOfLines={1}>{gName}</Text>
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
+                              <Text style={styles.groundSubtext} numberOfLines={1}>{g.ground_location ? g.ground_location.substring(0, 18) + '...' : 'City Sports'} • {priceTag}</Text>
+                              <Text style={{ fontSize: 11, color: '#2563EB', fontWeight: '800' }}>📍 Map</Text>
+                            </View>
+                          </View>
+                        </TouchableOpacity>
+                      );
+                    })
+                  ) : (
+                    <>
+                      {/* Ground Card 1 */}
+                      <TouchableOpacity
+                        onPress={() => {
+                          setSelectedGeoGroundName('Ace Arena Tennis');
+                          setShowGeoMapModal(true);
+                        }}
+                        style={styles.groundCard}
+                        activeOpacity={0.9}
+                      >
+                        <View style={styles.groundImageWrapper}>
+                          <Image
+                            source={require('../../assets/tennis_court_banner.png')}
+                            style={styles.groundImage}
+                            resizeMode="cover"
+                          />
+                          <View style={styles.ratingBadge}>
+                            <Text style={styles.ratingText}>★ 4.8</Text>
+                          </View>
+                        </View>
+                        <View style={styles.groundCardBody}>
+                          <Text style={styles.groundTitle}>Ace Arena Tennis</Text>
+                          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
+                            <Text style={styles.groundSubtext}>2.4 miles away • ₹1200/hr</Text>
+                            <Text style={{ fontSize: 11, color: '#2563EB', fontWeight: '800' }}>📍 Map</Text>
+                          </View>
+                        </View>
+                      </TouchableOpacity>
 
-                  {/* Ground Card 3 */}
-                  <TouchableOpacity
-                    onPress={() => setActiveTab('bookings')}
-                    style={styles.groundCard}
-                    activeOpacity={0.9}
-                  >
-                    <View style={styles.groundImageWrapper}>
-                      <Image
-                        source={require('../../assets/workout_banner.png')}
-                        style={styles.groundImage}
-                        resizeMode="cover"
-                      />
-                      <View style={styles.ratingBadge}>
-                        <Text style={styles.ratingText}>★ 4.7</Text>
-                      </View>
-                    </View>
-                    <View style={styles.groundCardBody}>
-                      <Text style={styles.groundTitle}>Metro Badminton Arena</Text>
-                      <Text style={styles.groundSubtext}>3.1 miles away • $12/hr</Text>
-                    </View>
-                  </TouchableOpacity>
+                      {/* Ground Card 2 */}
+                      <TouchableOpacity
+                        onPress={() => {
+                          setSelectedGeoGroundName('Skyline Sports Complex');
+                          setShowGeoMapModal(true);
+                        }}
+                        style={styles.groundCard}
+                        activeOpacity={0.9}
+                      >
+                        <View style={styles.groundImageWrapper}>
+                          <Image
+                            source={require('../../assets/skyline_sports_banner.png')}
+                            style={styles.groundImage}
+                            resizeMode="cover"
+                          />
+                          <View style={styles.ratingBadge}>
+                            <Text style={styles.ratingText}>★ 4.9</Text>
+                          </View>
+                        </View>
+                        <View style={styles.groundCardBody}>
+                          <Text style={styles.groundTitle}>Skyline Sports Complex</Text>
+                          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
+                            <Text style={styles.groundSubtext}>1.2 miles away • ₹1500/hr</Text>
+                            <Text style={{ fontSize: 11, color: '#2563EB', fontWeight: '800' }}>📍 Map</Text>
+                          </View>
+                        </View>
+                      </TouchableOpacity>
+                    </>
+                  )}
                 </ScrollView>
 
                 {/* ACTIVITY TREND (BAR CHART MATCHING IMAGE) */}
@@ -577,6 +762,47 @@ export const HomeScreen = ({ user, onLogout }) => {
                 <Text style={styles.pageTitle}>Court & Venue Bookings</Text>
                 <Text style={styles.pageSubTitle}>Reserve top-rated sports grounds & courts near you</Text>
 
+                {/* GEO GOOGLE MAP BANNER */}
+                <View style={{
+                  backgroundColor: '#1E293B',
+                  borderRadius: 16,
+                  padding: 14,
+                  marginTop: 12,
+                  borderWidth: 1,
+                  borderColor: '#334155',
+                  flexDirection: isMobile ? 'column' : 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                }}>
+                  <View style={{ flex: 1 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                      <Text style={{ fontSize: 18 }}>🗺️</Text>
+                      <Text style={{ fontSize: 15, fontWeight: '800', color: '#F8FAFC' }}>Geo Google Map Location</Text>
+                    </View>
+                    <Text style={{ fontSize: 12, color: '#94A3B8' }}>
+                      View all ground coordinates, GPS navigation, and Google Maps directions for grounds near you.
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setSelectedGeoGroundName(null);
+                      setShowGeoMapModal(true);
+                    }}
+                    style={{
+                      backgroundColor: '#2563EB',
+                      paddingHorizontal: 14,
+                      paddingVertical: 9,
+                      borderRadius: 12,
+                      alignSelf: isMobile ? 'stretch' : 'center',
+                      alignItems: 'center',
+                    }}
+                    activeOpacity={0.88}
+                  >
+                    <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 12.5 }}>📍 Explore Geo Map</Text>
+                  </TouchableOpacity>
+                </View>
+
                 {/* Featured Venues Carousel */}
                 <Text style={[styles.subSectionTitle, { marginTop: 14 }]}>Featured Venues</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
@@ -602,7 +828,26 @@ export const HomeScreen = ({ user, onLogout }) => {
                       </View>
                       <View style={styles.groundCardBody}>
                         <Text style={styles.groundTitle}>{venue.name}</Text>
-                        <Text style={styles.groundSubtext}>{venue.type} • {venue.price}</Text>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
+                          <Text style={styles.groundSubtext}>{venue.type} • {venue.price}</Text>
+                          <TouchableOpacity
+                            onPress={(e) => {
+                              e.stopPropagation();
+                              setSelectedGeoGroundName(venue.name);
+                              setShowGeoMapModal(true);
+                            }}
+                            style={{
+                              backgroundColor: 'rgba(37, 99, 235, 0.15)',
+                              paddingHorizontal: 8,
+                              paddingVertical: 3,
+                              borderRadius: 8,
+                              borderWidth: 1,
+                              borderColor: '#2563EB',
+                            }}
+                          >
+                            <Text style={{ color: '#60A5FA', fontSize: 10.5, fontWeight: '700' }}>📍 Geo Map</Text>
+                          </TouchableOpacity>
+                        </View>
                       </View>
                     </TouchableOpacity>
                   ))}
@@ -823,139 +1068,126 @@ export const HomeScreen = ({ user, onLogout }) => {
               </View>
             )}
 
-            {/* ------------------ TAB 5: PROFILE ------------------ */}
-            {activeTab === 'profile' && (
-              <View style={styles.tabContentBlock}>
-                <View style={styles.profileHeroCard}>
-                  <View style={styles.profileAvatarBig}>
-                    <Text style={styles.profileAvatarBigText}>
-                      {user?.fullName ? user.fullName.charAt(0).toUpperCase() : 'A'}
-                    </Text>
-                  </View>
-                  <Text style={styles.profileNameText}>{user?.fullName || 'Alex Smith'}</Text>
-                  <Text style={styles.profileEmailText}>{user?.email || 'alex@sportverse.ai'}</Text>
-                  <View style={styles.profileRoleBadge}>
-                    <Text style={styles.profileRoleText}>
-                      {isSuperAdmin ? '👑 Super Admin' : '🏅 Pro Athlete'}
-                    </Text>
-                  </View>
+            {/* ------------------ TAB 4: COMMUNITY ------------------ */}
+            {activeTab === 'community' && (
+              <View>
+                <View style={styles.welcomeBlock}>
+                  <Text style={styles.welcomeSubtext}>Connect & Share</Text>
+                  <Text style={styles.welcomeTitle}>🏆 Sports Community</Text>
                 </View>
 
-                {isSuperAdmin && (
-                  <View style={styles.adminToggleBox}>
-                    <TouchableOpacity
-                      onPress={() => setAdminViewTab(adminViewTab === 'dashboard' ? 'admin_users' : 'dashboard')}
-                      style={styles.adminToggleBtn}
-                    >
-                      <Text style={styles.adminToggleText}>
-                        {adminViewTab === 'dashboard' ? '👑 Open Super Admin Database Console' : '🎨 View User Dashboard'}
-                      </Text>
+                {/* Create Post Box */}
+                <View style={styles.feedCard}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                    <View style={styles.feedAvatar}>
+                      <Text style={{ fontSize: 16 }}>👤</Text>
+                    </View>
+                    <TextInput
+                      placeholder="Share your match, workout, or challenge..."
+                      placeholderTextColor="#94A3B8"
+                      style={{ flex: 1, backgroundColor: '#F8FAFC', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 13, color: '#0F172A' }}
+                    />
+                  </View>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#F1F5F9', paddingTop: 10 }}>
+                    <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <Text style={{ fontSize: 14 }}>📷</Text>
+                      <Text style={{ color: '#64748B', fontSize: 12, fontWeight: '600' }}>Photo</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <Text style={{ fontSize: 14 }}>🎾</Text>
+                      <Text style={{ color: '#64748B', fontSize: 12, fontWeight: '600' }}>Sport Tag</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={{ backgroundColor: '#2563EB', paddingHorizontal: 16, paddingVertical: 6, borderRadius: 12 }}>
+                      <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800' }}>Post</Text>
                     </TouchableOpacity>
                   </View>
-                )}
-
-                {isSuperAdmin && adminViewTab === 'admin_users' && (
-                  <View style={styles.adminSectionBox}>
-                    <View style={styles.adminTitleRow}>
-                      <Text style={styles.adminConsoleTitle}>👑 DATABASE USERS MANAGEMENT</Text>
-                      <TouchableOpacity onPress={fetchUsers} style={styles.refreshBtn}>
-                        <Text style={styles.refreshText}>🔄 Refresh</Text>
-                      </TouchableOpacity>
-                    </View>
-
-                    <View style={styles.searchBox}>
-                      <Text style={styles.searchIcon}>🔍</Text>
-                      <TextInput
-                        style={styles.searchInput}
-                        placeholder="Search registered users..."
-                        value={adminSearch}
-                        onChangeText={setAdminSearch}
-                      />
-                    </View>
-
-                    {loadingUsers ? (
-                      <ActivityIndicator color="#2563EB" size="large" style={{ marginVertical: 20 }} />
-                    ) : (
-                      filteredUsers.map((item) => (
-                        <View key={item.id} style={styles.adminUserCard}>
-                          <View style={styles.adminUserMain}>
-                            <View style={styles.adminUserAvatar}>
-                              <Text style={{ color: '#1E293B', fontWeight: '800' }}>
-                                {item.fullName ? item.fullName.charAt(0).toUpperCase() : 'U'}
-                              </Text>
-                            </View>
-                            <View style={{ flex: 1 }}>
-                              <Text style={styles.adminUserName}>{item.fullName}</Text>
-                              <Text style={styles.adminUserEmail}>{item.email}</Text>
-                            </View>
-                          </View>
-                          <View style={styles.adminActionsRow}>
-                            <TouchableOpacity onPress={() => handleToggleRole(item)} style={styles.roleToggleBtn}>
-                              <Text style={styles.roleToggleText}>
-                                {item.role === 'Super Admin' ? 'Set as Normal' : 'Make Admin'}
-                              </Text>
-                            </TouchableOpacity>
-                            {item.email !== 'tomshibu666@gmail.com' && (
-                              <TouchableOpacity onPress={() => handleDeleteUser(item)} style={styles.deleteUserBtn}>
-                                <Text style={styles.deleteUserText}>🗑️ Delete</Text>
-                              </TouchableOpacity>
-                            )}
-                          </View>
-                        </View>
-                      ))
-                    )}
-                  </View>
-                )}
-
-                <View style={styles.profileStatsRow}>
-                  <View style={styles.profileStatCard}>
-                    <Text style={styles.statVal}>8,432</Text>
-                    <Text style={styles.statLbl}>Today Steps</Text>
-                  </View>
-                  <View style={styles.profileStatCard}>
-                    <Text style={styles.statVal}>540</Text>
-                    <Text style={styles.statLbl}>Calories Burned</Text>
-                  </View>
-                  <View style={styles.profileStatCard}>
-                    <Text style={styles.statVal}>94%</Text>
-                    <Text style={styles.statLbl}>AI Recovery</Text>
-                  </View>
                 </View>
 
-                <TouchableOpacity onPress={onLogout} style={styles.logoutFullBtn} activeOpacity={0.85}>
-                  <Text style={styles.logoutFullText}>Exit Account (Sign Out)</Text>
-                </TouchableOpacity>
+                {/* Community Feed List */}
+                {[
+                  {
+                    id: 'c1',
+                    author: 'Marcus Chen',
+                    avatar: '🎾',
+                    time: '2h ago',
+                    sport: 'Tennis • Ace Arena',
+                    content: 'Smashed 3 intense sets at Ace Arena today! 6-4, 4-6, 7-5. Looking for a tennis partner for this Sunday morning 9 AM match!',
+                    likes: 24,
+                    comments: 8,
+                  },
+                  {
+                    id: 'c2',
+                    author: 'Elena Rostova',
+                    avatar: '🏃‍♀️',
+                    time: '4h ago',
+                    sport: 'Running • 10k Goal',
+                    content: 'Hit my 10,000 step goal before 2 PM! AI Coach recommended light recovery stretch & hydration next.',
+                    likes: 42,
+                    comments: 5,
+                  },
+                  {
+                    id: 'c3',
+                    author: 'David K.',
+                    avatar: '🏀',
+                    time: '1d ago',
+                    sport: 'Basketball • Skyline Complex',
+                    content: 'Anyone up for 3v3 basketball at Skyline Sports Complex tomorrow at 6 PM? We have 4 players ready, need 2 more!',
+                    likes: 19,
+                    comments: 12,
+                  },
+                ].map((post) => (
+                  <View key={post.id} style={styles.feedCard}>
+                    <View style={styles.feedHeader}>
+                      <View style={styles.feedAvatar}>
+                        <Text style={{ fontSize: 18 }}>{post.avatar}</Text>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.feedName}>{post.author}</Text>
+                        <Text style={styles.feedTime}>{post.sport} • {post.time}</Text>
+                      </View>
+                    </View>
+
+                    <Text style={styles.feedContent}>{post.content}</Text>
+
+                    <View style={styles.feedFooter}>
+                      <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <Ionicons name="heart-outline" size={18} color="#64748B" />
+                        <Text style={styles.likeText}>{post.likes} Likes</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <Ionicons name="chatbubble-outline" size={16} color="#64748B" />
+                        <Text style={styles.likeText}>{post.comments} Comments</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.joinBtn}>
+                        <Text style={styles.joinText}>Join Match +</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ))}
               </View>
             )}
+
+            {/* ------------------ TAB 5: PROFILE ------------------ */}
+            {activeTab === 'profile' && (
+              <ProfileView
+                user={user}
+                token={token}
+                onLogout={onLogout}
+                onUpdateUser={onUpdateUser}
+              />
+            )}
+
 
           </View>
         </ScrollView>
 
-        {/* BOTTOM TAB NAVIGATION BAR */}
-        <View style={styles.bottomTabBar}>
-          <View style={styles.bottomTabBarInner}>
-            {[
-              { key: 'home', label: 'Home', icon: '🏠' },
-              { key: 'bookings', label: 'Bookings', icon: '📅' },
-              { key: 'ai', label: 'AI Coach', icon: '🤖' },
-              { key: 'shop', label: 'Shop', icon: '🛍️' },
-              { key: 'profile', label: 'Profile', icon: '👤' },
-            ].map((tab) => {
-              const isAct = activeTab === tab.key;
-              return (
-                <TouchableOpacity
-                  key={tab.key}
-                  onPress={() => setActiveTab(tab.key)}
-                  style={[styles.tabBtnItem, isAct && styles.tabBtnItemActive]}
-                  activeOpacity={0.85}
-                >
-                  <Text style={[styles.tabIconText, isAct && styles.tabIconActive]}>{tab.icon}</Text>
-                  <Text style={[styles.tabLabelText, isAct && styles.tabLabelActive]}>{tab.label}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
+        {/* PROFESSIONAL CURVED BOTTOM NAVIGATION BAR */}
+        <ProfessionalNavBar
+          activeTab={activeTab}
+          onSelectTab={(tabKey) => setActiveTab(tabKey)}
+          bottomInset={bottomInset}
+        />
+
 
         {/* NOTIFICATION MODAL */}
         <Modal
@@ -967,7 +1199,10 @@ export const HomeScreen = ({ user, onLogout }) => {
           <View style={styles.modalOverlay}>
             <View style={styles.notifModalCard}>
               <View style={styles.notifModalHeader}>
-                <Text style={styles.notifModalTitle}>🔔 Notifications</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Ionicons name="notifications-sharp" size={22} color="#2563EB" />
+                  <Text style={styles.notifModalTitle}>Notifications</Text>
+                </View>
                 <TouchableOpacity onPress={() => setShowNotifModal(false)}>
                   <Text style={styles.closeBtnText}>✕</Text>
                 </TouchableOpacity>
@@ -995,6 +1230,18 @@ export const HomeScreen = ({ user, onLogout }) => {
             </View>
           </View>
         </Modal>
+
+        {/* GEO GOOGLE MAP LOCATION MODAL */}
+        <GeoGoogleMapView
+          visible={showGeoMapModal}
+          onClose={() => setShowGeoMapModal(false)}
+          initialGroundName={selectedGeoGroundName}
+          onSelectBookingGround={(ground) => {
+            setSelectedVenue(ground.name);
+            setSelectedCategory(ground.sport);
+            setActiveTab('bookings');
+          }}
+        />
 
         {/* SHOPPING CART MODAL */}
         <Modal
@@ -1063,6 +1310,13 @@ export const HomeScreen = ({ user, onLogout }) => {
             </View>
           </View>
         </Modal>
+
+        {/* Fixed Professional Bottom Navigation Bar Dock */}
+        <ProfessionalNavBar
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          bottomInset={bottomInset}
+        />
       </View>
     </SafeAreaView>
   );
@@ -1071,25 +1325,31 @@ export const HomeScreen = ({ user, onLogout }) => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
-    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 36) : 0,
+    backgroundColor: COLORS.background,
+    paddingTop: Platform.OS === 'android' ? 4 : 0,
   },
   rootContainer: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.background,
     position: 'relative',
   },
   topNavbar: {
     backgroundColor: '#FFFFFF',
-    paddingTop: Platform.OS === 'ios' ? 8 : 12,
+    paddingTop: Platform.OS === 'android' ? 10 : Platform.OS === 'ios' ? 6 : 8,
     paddingBottom: 12,
-    paddingHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    zIndex: 10,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1.5,
+    borderBottomColor: '#CBD5E1',
+    zIndex: 999,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 4,
   },
+
   topNavbarInner: {
-    maxWidth: 600,
+    maxWidth: 1240,
     width: '100%',
     alignSelf: 'center',
     flexDirection: 'row',
@@ -1100,30 +1360,82 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  brandTitle: {
+  logoTitleText: {
+    color: '#0F172A',
+    fontSize: 20,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  logoVerseText: {
     color: '#2563EB',
     fontSize: 20,
     fontWeight: '900',
-    letterSpacing: -0.5,
+    letterSpacing: 0.5,
+    marginLeft: 3,
+  },
+  topHeaderActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#F8FAFC',
+    paddingHorizontal: 12,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1.2,
+    borderColor: '#E2E8F0',
+  },
+  topHeaderActionBtnActive: {
+    backgroundColor: '#2563EB',
+    borderColor: '#2563EB',
+  },
+  topHeaderActionText: {
+    color: '#0F172A',
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  topHeaderActionTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '800',
   },
   iconCircleBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#F8FAFC',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: 1.2,
     borderColor: '#E2E8F0',
+    position: 'relative',
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
   },
   notifBadgeDot: {
     position: 'absolute',
-    top: 6,
-    right: 6,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    top: -3,
+    right: -3,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
     backgroundColor: '#EF4444',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    shadowColor: '#EF4444',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.35,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  notifBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 9.5,
+    fontWeight: '900',
   },
   scrollContainer: {
     paddingHorizontal: 20,
@@ -1950,41 +2262,52 @@ const styles = StyleSheet.create({
   },
   bottomTabBar: {
     position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
+    left: 14,
+    right: 14,
+    bottom: 20,
     backgroundColor: '#FFFFFF',
-    borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 10,
+    borderRadius: 28,
+    borderWidth: 1.5,
+    borderColor: '#E2E8F0',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    shadowColor: '#1E3A8A',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.16,
+    shadowRadius: 18,
+    elevation: 14,
+    zIndex: 100,
   },
   bottomTabBarInner: {
-    maxWidth: 600,
+    maxWidth: 560,
     width: '100%',
     alignSelf: 'center',
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
   tabBtnItem: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 4,
-    paddingHorizontal: 12,
-    borderRadius: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 18,
+    minWidth: 54,
+    position: 'relative',
   },
   tabBtnItemActive: {
     backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+    shadowColor: '#2563EB',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
   },
   tabIconText: {
     fontSize: 18,
-    opacity: 0.6,
+    opacity: 0.65,
   },
   tabIconActive: {
     opacity: 1,
@@ -1992,11 +2315,11 @@ const styles = StyleSheet.create({
   tabLabelText: {
     color: '#64748B',
     fontSize: 10.5,
-    fontWeight: '600',
+    fontWeight: '700',
     marginTop: 2,
   },
   tabLabelActive: {
-    color: '#3B82F6',
+    color: '#2563EB',
     fontWeight: '800',
   },
   adminSectionBox: {

@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  useWindowDimensions,
 } from 'react-native';
 import { COLORS } from '../styles/theme';
 import { HeaderLogo } from '../components/HeaderLogo';
@@ -23,10 +24,15 @@ export const RegisterScreen = ({
   onNavigateWelcome,
   apiService,
 }) => {
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 768;
+
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [phone, setPhone] = useState('');
+
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
@@ -46,7 +52,7 @@ export const RegisterScreen = ({
     if (!emailTrimmed) {
       errors.email = 'Email address is required.';
     } else if (!emailRegex.test(emailTrimmed)) {
-      errors.email = 'Please enter a valid email address (e.g. name@domain.com).';
+      errors.email = 'Please enter a valid email address.';
     }
 
     if (!password) {
@@ -77,8 +83,13 @@ export const RegisterScreen = ({
         fullName.trim(),
         email.trim(),
         password,
-        confirmPassword
+        confirmPassword,
+        'User',
+        phone.trim() || null,
+        null,
+        {}
       );
+
       setLoading(false);
       onRegisterSuccess(data.user, data.token);
     } catch (err) {
@@ -98,7 +109,7 @@ export const RegisterScreen = ({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.innerCenterContainer}>
+          <View style={[styles.innerCenterContainer, { maxWidth: isDesktop ? 640 : 480 }]}>
             {/* Back Button */}
             <TouchableOpacity
               onPress={onNavigateWelcome}
@@ -111,7 +122,7 @@ export const RegisterScreen = ({
             {/* Header Logo */}
             <HeaderLogo
               title="Create Account"
-              subtitle="Join the elite network of data-driven athletes and coaches."
+              subtitle="Join the elite network of data-driven athletes & coaches."
             />
 
             {/* Form Card */}
@@ -221,7 +232,7 @@ const styles = StyleSheet.create({
   },
   innerCenterContainer: {
     width: '100%',
-    maxWidth: 460,
+    maxWidth: 480,
     alignSelf: 'center',
   },
   backBtn: {
@@ -240,7 +251,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.cardBorder,
     padding: 24,
-    marginVertical: 12,
+    marginVertical: 8,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
@@ -277,3 +288,4 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
 });
+
